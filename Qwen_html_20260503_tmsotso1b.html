@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Mother's Day 💐</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;700;900&display=swap');
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      overflow: hidden;
+      background: #000;
+      width: 100vw;
+      height: 100vh;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    #canvas-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      opacity: 0;
+      transition: opacity 2s ease;
+    }
+
+    #canvas-bg.visible {
+      opacity: 1;
+    }
+
+    #main-text {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: 'Poppins', sans-serif;
+      font-weight: 900;
+      font-size: clamp(2rem, 8vw, 6rem);
+      color: #fff;
+      text-align: center;
+      z-index: 10;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      text-shadow: 0 0 40px rgba(255, 255, 255, 0.3);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    #main-text.visible {
+      opacity: 1;
+    }
+
+    #main-text.chaos {
+      animation: spin-bounce 2s linear infinite, color-cycle 1s linear infinite;
+      text-shadow: 0 0 60px currentColor, 0 0 120px currentColor;
+    }
+
+    @keyframes spin-bounce {
+      0%   { transform: translate(-50%, -50%) rotate(0deg) scale(1); }
+      25%  { transform: translate(calc(-50% + 80px), calc(-50% - 60px)) rotate(180deg) scale(1.2); }
+      50%  { transform: translate(-50%, calc(-50% + 40px)) rotate(360deg) scale(0.9); }
+      75%  { transform: translate(calc(-50% - 70px), calc(-50% + 80px)) rotate(540deg) scale(1.1); }
+      100% { transform: translate(-50%, -50%) rotate(720deg) scale(1); }
+    }
+
+    @keyframes color-cycle {
+      0%   { color: #ff6b9d; }
+      15%  { color: #c44dff; }
+      30%  { color: #ff9a3c; }
+      45%  { color: #3cff9a; }
+      60%  { color: #3c8dff; }
+      75%  { color: #ff3c6d; }
+      90%  { color: #ffc83c; }
+      100% { color: #ff6b9d; }
+    }
+
+    .compliment {
+      position: fixed;
+      white-space: nowrap;
+      z-index: 15;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      pointer-events: none;
+      opacity: 0;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+    }
+
+    .emoji-pop {
+      position: fixed;
+      z-index: 12;
+      pointer-events: none;
+      animation: emoji-shrink 1.5s ease-out forwards;
+    }
+
+    @keyframes emoji-shrink {
+      0%   { transform: scale(0) rotate(0deg); opacity: 0; }
+      20%  { transform: scale(1.5) rotate(20deg); opacity: 1; }
+      40%  { transform: scale(1.2) rotate(-10deg); opacity: 1; }
+      100% { transform: scale(0) rotate(45deg); opacity: 0; }
+    }
+
+    .particle {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    #sparkle-overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 8;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 1s;
+    }
+
+    #sparkle-overlay.visible {
+      opacity: 1;
+    }
+
+    .heart-burst {
+      position: fixed;
+      pointer-events: none;
+      z-index: 11;
+      font-size: 2rem;
+      animation: heart-fly 2s ease-out forwards;
+    }
+
+    @keyframes heart-fly {
+      0%   { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0.3); opacity: 0; }
+    }
+
+    .trail-dot {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9;
+      animation: trail-fade 1s ease-out forwards;
+    }
+
+    @keyframes trail-fade {
+      0%   { transform: scale(1); opacity: 1; }
+      100% { transform: scale(0); opacity: 0; }
+    }
+
+    .confetti {
+      position: fixed;
+      z-index: 6;
+      pointer-events: none;
+      width: 10px;
+      height: 10px;
+    }
+
+    @keyframes confetti-fall {
+      0%   { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0.3; }
+    }
+
+    .flower {
+      position: fixed;
+      z-index: 7;
+      pointer-events: none;
+      font-size: 2.5rem;
+      animation: flower-sway 4s ease-in-out infinite;
+    }
+
+    @keyframes flower-sway {
+      0%, 100% { transform: rotate(-5deg) translateY(0); }
+      50%      { transform: rotate(5deg) translateY(-15px); }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="canvas-bg"></canvas>
+  <div id="sparkle-overlay"></div>
+  <div id="main-text">HAPPY MOTHER'S DAY</div>
+
+  <script>
+    // ── CONFIG ──
+    const COMPLIMENTS = [
+      "Best Mom Ever 💖",
+      "You're Amazing ✨",
+      "Thanks For Everything 🌹",
+      "World's Greatest Mom 🏆",
+      "We Love You 💕",
+      "You're a Superhero 🦸‍♀️",
+      "Thank You Mom 🙏",
+      "You're Beautiful 🌸",
+      "Queen of Everything 👑",
+      "So Grateful For You 💝",
+      "Mom = Superstar ⭐",
+      "You Inspire Me 🌟",
+      "Heart of Gold 💛",
+      "Love You Forever 💗",
+      "You're the Best 🎉",
+      "My Hero 🦋",
+      "Simply Wonderful 🌺",
+      "Unconditional Love 💜",
+      "You Shine Bright ☀️",
+      "Forever Grateful 🌈"
+    ];
+
+    const EMOJIS = ['💖','💐','🌸','🌺','💕','🌹','✨','💗','🦋','🌷','💝','🎀','🌻','💜','🌼','🥰','😍','💞','🏵️','🌿'];
+
+    // ── STATE ──
+    let chaosStarted = false;
+    const canvas = document.getElementById('canvas-bg');
+    const ctx = canvas.getContext('2d');
+    const mainText = document.getElementById('main-text');
+
+    // ── CANVAS SETUP ──
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    // ── ABSTRACT SHAPES ──
+    class AbstractShape {
+      constructor() {
+        this.reset();
+      }
+      reset() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.type = Math.floor(Math.random() * 4);
+        this.size = Math.random() * 80 + 20;
+        this.speedX = (Math.random() - 0.5) * 2;
+        this.speedY = (Math.random() - 0.5) * 2;
+        this.rotation = Math.random() * Math.PI * 2;
+        this.rotationSpeed = (Math.random() - 0.5) * 0.05;
+        this.hue = Math.random() * 360;
+        this.opacity = Math.random() * 0.3 + 0.05;
+        this.pulse = Math.random() * 0.02 + 0.01;
+        this.pulsePhase = Math.random() * Math.PI * 2;
+      }
+      update(time) {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        this.rotation += this.rotationSpeed;
+        this.hue = (this.hue + 0.5) % 360;
+        this.currentOpacity = this.opacity + Math.sin(time * this.pulse + this.pulsePhase) * 0.1;
+        if (this.x < -100 || this.x > canvas.width + 100 ||
+            this.y < -100 || this.y > canvas.height + 100) {
+          this.reset();
+        }
+      }
+      draw(ctx, time) {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.rotation);
+        ctx.globalAlpha = Math.max(0, this.currentOpacity);
+        ctx.fillStyle = `hsla(${this.hue}, 80%, 60%, 1)`;
+        ctx.strokeStyle = `hsla(${this.hue}, 90%, 70%, 0.8)`;
+        ctx.lineWidth = 2;
+
+        const s = this.size + Math.sin(time * 0.002) * 10;
+
+        switch(this.type) {
+          case 0: // circle
+            ctx.beginPath();
+            ctx.arc(0, 0, s / 2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            break;
+          case 1: // triangle
+            ctx.beginPath();
+            ctx.moveTo(0, -s / 2);
+            ctx.lineTo(-s / 2, s / 2);
+            ctx.lineTo(s / 2, s / 2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            break;
+          case 2: // diamond
+            ctx.beginPath();
+            ctx.moveTo(0, -s / 2);
+            ctx.lineTo(s / 2, 0);
+            ctx.lineTo(0, s / 2);
+            ctx.lineTo(-s / 2, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            break;
+          case 3: // hexagon
+            ctx.beginPath();
+            for (let i = 0; i < 6; i++) {
+              const angle = (Math.PI / 3) * i - Math.PI / 6;
+              const px = Math.cos(angle) * s / 2;
+              const py = Math.sin(angle) * s / 2;
+              i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            break;
+        }
+        ctx.restore();
+      }
+    }
+
+    // ── PARTICLE CLASS ──
+    class Particle {
+      constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        this.vx = (Math.random() - 0.5) * 4;
+        this.vy = (Math.random() - 0.5) * 4;
+        this.life = 1;
+        this.decay = Math.random() * 0.02 + 0.01;
+        this.size = Math.random() * 6 + 2;
+        this.hue = Math.random() * 360;
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.vy += 0.02;
+        this.life -= this.decay;
+        this.hue = (this.hue + 2) % 360;
+      }
+      draw(ctx) {
+        ctx.save();
+        ctx.globalAlpha = this.life;
+        ctx.fillStyle = `hsl(${this.hue}, 80%, 65%)`;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size * this.life, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // ── FLOATING BLOBS ──
+    class Blob {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.radius = Math.random() * 120 + 60;
+        this.hue = Math.random() * 360;
+        this.speedX = (Math.random() - 0.5) * 0.8;
+        this.speedY = (Math.random() - 0.5) * 0.8;
+        this.pulseSpeed = Math.random() * 0.001 + 0.0005;
+        this.phase = Math.random() * Math.PI * 2;
+      }
+      update(time) {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        this.hue = (this.hue + 0.3) % 360;
+        if (this.x < -this.radius) this.x = canvas.width + this.radius;
+        if (this.x > canvas.width + this.radius) this.x = -this.radius;
+        if (this.y < -this.radius) this.y = canvas.height + this.radius;
+        if (this.y > canvas.height + this.radius) this.y = -this.radius;
+      }
+      draw(ctx, time) {
+        const r = this.radius + Math.sin(time * this.pulseSpeed + this.phase) * 20;
+        const gradient = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, r);
+        gradient.addColorStop(0, `hsla(${this.hue}, 70%, 55%, 0.15)`);
+        gradient.addColorStop(0.5, `hsla(${this.hue + 30}, 60%, 50%, 0.08)`);
+        gradient.addColorStop(1, `hsla(${this.hue}, 50%, 45%, 0)`);
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // ── INITIALIZATION ──
+    const shapes = Array.from({ length: 25 }, () => new AbstractShape());
+    const blobs = Array.from({ length: 8 }, () => new Blob());
+    let particles = [];
+
+    // ── ANIMATION LOOP ──
+    function animate(time) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Background gradient
+      if (chaosStarted) {
+        const bgHue = (time * 0.01) % 360;
+        const bgGrad = ctx.createRadialGradient(
+          canvas.width / 2, canvas.height / 2, 0,
+          canvas.width / 2, canvas.height / 2, Math.max(canvas.width, canvas.height)
+        );
+        bgGrad.addColorStop(0, `hsla(${bgHue}, 40%, 8%, 1)`);
+        bgGrad.addColorStop(1, `hsla(${(bgHue + 60) % 360}, 30%, 3%, 1)`);
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Blobs
+        blobs.forEach(b => { b.update(time); b.draw(ctx, time); });
+      } else {
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      // Shapes
+      shapes.forEach(s => { s.update(time); s.draw(ctx, time); });
+
+      // Particles
+      particles = particles.filter(p => p.life > 0);
+      particles.forEach(p => { p.update(); p.draw(ctx); });
+
+      // Spawn particles around main text during chaos
+      if (chaosStarted) {
+        const textRect = mainText.getBoundingClientRect();
+        const cx = textRect.left + textRect.width / 2;
+        const cy = textRect.top + textRect.height / 2;
+        for (let i = 0; i < 2; i++) {
+          particles.push(new Particle(cx + (Math.random() - 0.5) * textRect.width, cy + (Math.random() - 0.5) * textRect.height));
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+
+    // ── TIMELINE ──
+    // 0-3s: all black
+    // 3s: text appears
+    // 5s (2s after text): chaos begins
+
+    // Phase 1: Show text at 3 seconds
+    setTimeout(() => {
+      mainText.classList.add('visible');
+    }, 3000);
+
+    // Phase 2: Chaos at 5 seconds
+    setTimeout(() => {
+      chaosStarted = true;
+      mainText.classList.add('chaos');
+      canvas.classList.add('visible');
+      document.getElementById('sparkle-overlay').classList.add('visible');
+
+      // Start spawning compliments
+      startCompliments();
+
+      // Start spawning emojis
+      startEmojis();
+
+      // Start confetti
+      startConfetti();
+
+      // Start flowers
+      startFlowers();
+
+      // Start heart bursts
+      startHeartBursts();
+
+    }, 5000);
+
+    // ── COMPLIMENTS ──
+    function startCompliments() {
+      function spawnCompliment() {
+        const el = document.createElement('div');
+        el.className = 'compliment';
+        el.textContent = COMPLIMENTS[Math.floor(Math.random() * COMPLIMENTS.length)];
+
+        const size = Math.random() * 2 + 0.8;
+        const y = Math.random() * (window.innerHeight - 100) + 50;
+        const duration = Math.random() * 4 + 4;
+        const direction = Math.random() > 0.5 ? 1 : -1;
+        const hue = Math.random() * 360;
+
+        el.style.fontSize = `${size}rem`;
+        el.style.color = `hsl(${hue}, 85%, 65%)`;
+        el.style.left = direction === 1 ? '-400px' : `${window.innerWidth + 400}px`;
+        el.style.top = `${y}px`;
+        el.style.transform = direction === 1 ? 'rotate(-3deg)' : 'rotate(3deg)';
+        el.style.fontFamily = Math.random() > 0.5 ? "'Pacifico', cursive" : "'Poppins', sans-serif";
+
+        document.body.appendChild(el);
+
+        // Animate
+        el.animate([
+          { opacity: 0, transform: `translateX(0) ${direction === 1 ? 'rotate(-3deg)' : 'rotate(3deg)'} scale(0.5)` },
+          { opacity: 1, transform: `translateX(${direction * 200}px) ${direction === 1 ? 'rotate(-1deg)' : 'rotate(1deg)'} scale(1)`, offset: 0.15 },
+          { opacity: 1, transform: `translateX(${direction * (window.innerWidth + 200)}px) ${direction === 1 ? 'rotate(1deg)' : 'rotate(-1deg)'} scale(1)`, offset: 0.85 },
+          { opacity: 0, transform: `translateX(${direction * (window.innerWidth + 400)}px) ${direction === 1 ? 'rotate(3deg)' : 'rotate(-3deg)'} scale(0.8)` }
+        ], {
+          duration: duration * 1000,
+          easing: 'ease-in-out'
+        }).onfinish = () => el.remove();
+
+        setTimeout(spawnCompliment, Math.random() * 800 + 300);
+      }
+
+      // Spawn several initially
+      for (let i = 0; i < 5; i++) {
+        setTimeout(spawnCompliment, i * 400);
+      }
+    }
+
+    // ── EMOJIS ──
+    function startEmojis() {
+      function spawnEmoji() {
+        const el = document.createElement('div');
+        el.className = 'emoji-pop';
+        el.textContent = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+        el.style.left = Math.random() * (window.innerWidth - 60) + 'px';
+        el.style.top = Math.random() * (window.innerHeight - 60) + 'px';
+        el.style.fontSize = (Math.random() * 3 + 1.5) + 'rem';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1600);
+        setTimeout(spawnEmoji, Math.random() * 1200 + 400);
+      }
+
+      for (let i = 0; i < 8; i++) {
+        setTimeout(spawnEmoji, i * 300);
+      }
+    }
+
+    // ── CONFETTI ──
+    function startConfetti() {
+      function spawnConfetti() {
+        const el = document.createElement('div');
+        el.className = 'confetti';
+        const hue = Math.random() * 360;
+        const size = Math.random() * 12 + 6;
+        el.style.width = size + 'px';
+        el.style.height = size * (Math.random() * 0.5 + 0.5) + 'px';
+        el.style.left = Math.random() * window.innerWidth + 'px';
+        el.style.backgroundColor = `hsl(${hue}, 80%, 60%)`;
+        el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        const duration = Math.random() * 3 + 3;
+        el.style.animation = `confetti-fall ${duration}s linear forwards`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), duration * 1000);
+      }
+
+      setInterval(() => {
+        for (let i = 0; i < 3; i++) spawnConfetti();
+      }, 500);
+    }
+
+    // ── FLOWERS ──
+    function startFlowers() {
+      const flowers = ['🌸', '🌺', '🌹', '🌷', '🌻', '💐', '🌼'];
+      function spawnFlower() {
+        const el = document.createElement('div');
+        el.className = 'flower';
+        el.textContent = flowers[Math.floor(Math.random() * flowers.length)];
+        el.style.left = Math.random() * (window.innerWidth - 50) + 'px';
+        el.style.top = Math.random() * (window.innerHeight - 50) + 'px';
+        el.style.animationDelay = Math.random() * 2 + 's';
+        document.body.appendChild(el);
+      }
+
+      for (let i = 0; i < 15; i++) spawnFlower();
+      setInterval(spawnFlower, 2000);
+    }
+
+    // ── HEART BURSTS ──
+    function startHeartBursts() {
+      function burstHearts() {
+        const cx = Math.random() * window.innerWidth;
+        const cy = Math.random() * window.innerHeight;
+        const hearts = ['💖', '💕', '💗', '❤️', '💝', '💞'];
+        for (let i = 0; i < 8; i++) {
+          const el = document.createElement('div');
+          el.className = 'heart-burst';
+          el.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+          el.style.left = cx + 'px';
+          el.style.top = cy + 'px';
+          const angle = (Math.PI * 2 / 8) * i;
+          const dist = Math.random() * 150 + 80;
+          el.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+          el.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+          el.style.fontSize = (Math.random() * 1.5 + 1) + 'rem';
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 2100);
+        }
+      }
+
+      setInterval(burstHearts, 1500);
+    }
+
+    // ── SPARKLE CANVAS ──
+    const sparkleCanvas = document.createElement('canvas');
+    sparkleCanvas.id = 'sparkle-canvas';
+    sparkleCanvas.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;z-index:8;pointer-events:none;opacity:0;transition:opacity 1s;';
+    document.body.appendChild(sparkleCanvas);
+
+    const sCtx = sparkleCanvas.getContext('2d');
+
+    function resizeSparkle() {
+      sparkleCanvas.width = window.innerWidth;
+      sparkleCanvas.height = window.innerHeight;
+    }
+    resizeSparkle();
+    window.addEventListener('resize', resizeSparkle);
+
+    const sparkles = [];
+
+    class Sparkle {
+      constructor() {
+        this.x = Math.random() * sparkleCanvas.width;
+        this.y = Math.random() * sparkleCanvas.height;
+        this.size = Math.random() * 3 + 1;
+        this.alpha = Math.random();
+        this.speed = Math.random() * 0.02 + 0.005;
+        this.phase = Math.random() * Math.PI * 2;
+      }
+      update(time) {
+        this.alpha = 0.3 + Math.sin(time * this.speed + this.phase) * 0.7;
+      }
+      draw(ctx) {
+        if (this.alpha <= 0) return;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, this.alpha);
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        // 4-point star
+        const s = this.size;
+        ctx.moveTo(this.x, this.y - s * 2);
+        ctx.lineTo(this.x + s * 0.3, this.y - s * 0.3);
+        ctx.lineTo(this.x + s * 2, this.y);
+        ctx.lineTo(this.x + s * 0.3, this.y + s * 0.3);
+        ctx.lineTo(this.x, this.y + s * 2);
+        ctx.lineTo(this.x - s * 0.3, this.y + s * 0.3);
+        ctx.lineTo(this.x - s * 2, this.y);
+        ctx.lineTo(this.x - s * 0.3, this.y - s * 0.3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    for (let i = 0; i < 80; i++) sparkles.push(new Sparkle());
+
+    function animateSparkles(time) {
+      sCtx.clearRect(0, 0, sparkleCanvas.width, sparkleCanvas.height);
+      sparkles.forEach(s => { s.update(time); s.draw(sCtx); });
+      requestAnimationFrame(animateSparkles);
+    }
+    requestAnimationFrame(animateSparkles);
+
+    setTimeout(() => {
+      sparkleCanvas.style.opacity = '1';
+    }, 5000);
+
+  </script>
+</body>
+</html>
